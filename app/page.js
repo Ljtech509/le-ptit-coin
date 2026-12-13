@@ -9,12 +9,15 @@ const SP = [
 ];
 const SV = ["Accès piscine", "Sonorisation", "Repas / Menu", "Gâteau", "Tables et chaises", "Décoration", "Boissons", "Espace privé"];
 export default async function Home() {
-  let gallery = [1, 2, 3, 4, 5, 6].map(i => `/images/g${i}.jpg`);
+  let gallery = [];
   try {
-    const files = await fs.readdir(path.join(process.cwd(), "public", "images"));
-    const uploaded = files.filter(name => /^gallery-[a-zA-Z0-9._-]+\.(jpg|jpeg|png|webp)$/i.test(name)).sort().map(name => `/images/${encodeURIComponent(name)}`);
-    if (uploaded.length) gallery = uploaded;
+    const files = (await fs.readdir(path.join(process.cwd(), "public", "images"))).sort();
+    const pick = re => files.filter(name => re.test(name)).map(name => `/images/${encodeURIComponent(name)}`);
+    const uploaded = pick(/^gallery-[a-zA-Z0-9._-]+\.(jpg|jpeg|png|webp)$/i);
+    gallery = uploaded.length ? uploaded : pick(/^g\d+\.(jpg|jpeg|png|webp)$/i);
   } catch {}
+  const wa = (process.env.NEXT_PUBLIC_WHATSAPP || "").replace(/\D/g, "");
+  const tel = (process.env.NEXT_PUBLIC_PHONE || process.env.NEXT_PUBLIC_WHATSAPP || "").replace(/[^\d+]/g, "");
   return (<>
     <header className="top"><div className="wrap row"><a className="brand" href="#">Le P’tit <span>Coin</span></a>
       <nav><a href="#espaces">Espaces</a><a href="#services">Services</a><a href="#galerie">Galerie</a><a href="#contact">Contact</a></nav>
@@ -30,10 +33,15 @@ export default async function Home() {
     <section id="services" className="band"><div className="wrap sec"><h2>Services à la carte</h2>
       <div className="svc">{SV.map((s) => <span key={s}>{s}</span>)}</div></div></section>
     <section id="galerie" className="wrap sec"><h2>Galerie</h2>
-      <div className="gal">{gallery.map((src) => <div key={src} style={{ backgroundImage: `url(${src})` }} />)}</div></section>
+      {gallery.length ? <div className="gal">{gallery.map((src) => <div key={src} style={{ backgroundImage: `url(${src})` }} />)}</div>
+        : <p style={{ opacity: .7 }}>Photos bientôt disponibles.</p>}</section>
     <section id="reserver" className="book"><div className="wrap sec"><h2>Réserver votre espace</h2><BookingForm /></div></section>
     <section id="contact" className="wrap sec"><h2>Nous trouver</h2>
-      <p className="addr">Route Nationale #2, km 48,<br />Fauché, Grand-Goâve</p></section>
+      <p className="addr">Route Nationale #2, km 48,<br />Fauché, Grand-Goâve</p>
+      {(wa || tel) && <div style={{ display: "flex", flexWrap: "wrap", gap: 12, marginTop: 16 }}>
+        {wa && <a className="btn" href={`https://wa.me/${wa}?text=${encodeURIComponent("Bonjour Le P’tit Coin, je voudrais des informations.")}`} target="_blank" rel="noopener noreferrer" style={{ background: "#25D366" }}>Écrire sur WhatsApp</a>}
+        {tel && <a className="btn" href={`tel:${tel}`}>Appeler</a>}
+      </div>}</section>
       <footer><p>Merci d’avoir choisi Le P’tit Coin Bar-Resto</p></footer>
   </>);
 }
