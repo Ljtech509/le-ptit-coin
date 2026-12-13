@@ -2,13 +2,14 @@ import { NextResponse } from "next/server";
 import { prisma } from "@/lib/db";
 import { isAdmin } from "@/lib/auth";
 export async function PATCH(req, { params }) {
-  if (!isAdmin(req)) return NextResponse.json({ error: "Non autorisé" }, { status: 401 });
-  const b = await req.json(), d = {};
+  if (!(await isAdmin(req))) return NextResponse.json({ error: "Non autorisé" }, { status: 401 });
+  const b = await req.json().catch(() => ({})), d = {};
   if (["pending", "confirmed", "cancelled"].includes(b.status)) d.status = b.status;
-  if (b.price != null) d.price = Math.max(0, +b.price || 0);
-  if (b.deposit != null) d.deposit = Math.max(0, +b.deposit || 0);
-  if (b.payMode) d.payMode = String(b.payMode);
-  const r = await prisma.reservation.update({ where: { id: params.id }, data: d });
+  if (b.price != null) d.price = Math.min(1e9, Math.max(0, Math.floor(+b.price || 0)));
+  if (b.deposit != null) d.deposit = Math.min(1e9, Math.max(0, Math.floor(+b.deposit || 0)));
+  if (["cash", "moncash", "natcash"].includes(b.payMode)) d.payMode = b.payMode;
+  const r = await prisma.reservation.update({ where: { id: String(params.id) }, data: d }).catch(() => null);
+  if (!r) return NextResponse.json({ error: "Introuvable" }, { status: 404 });
   if (d.status && r.email) {
     const u = await prisma.user.findUnique({ where: { email: r.email.trim().toLowerCase() } });
     const L = { confirmed: "confirmée", cancelled: "annulée", pending: "en attente" };
@@ -17,7 +18,7 @@ export async function PATCH(req, { params }) {
   return NextResponse.json(r);
 }
 export async function DELETE(req, { params }) {
-  if (!isAdmin(req)) return NextResponse.json({ error: "Non autorisé" }, { status: 401 });
-  await prisma.reservation.delete({ where: { id: params.id } });
+  if (!(await isAdmin(req))) return NextResponse.json({ error: "Non autorisé" }, { status: 401 });
+  await prisma.reservation.delete({ where: { id: String(params.id) } }).catch(() => null);
   return NextResponse.json({ ok: true });
 }

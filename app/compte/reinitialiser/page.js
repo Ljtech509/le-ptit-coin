@@ -20,8 +20,8 @@ export default function Reset() {
       {ok ? (<section className="card done"><h2>Mot de passe modifié</h2><p className="ok">Vous êtes connecté.</p><p style={{ marginTop: 16 }}><a className="btn" href="/compte">Voir mon compte</a></p></section>)
       : (<form className="card" onSubmit={submit}>
           <h2>Nouveau mot de passe</h2>
-          <label>Nouveau mot de passe<input type="password" required minLength={6} value={pw} onChange={(e) => setPw(e.target.value)} autoComplete="new-password" /></label>
-          <label>Confirmer le mot de passe<input type="password" required minLength={6} value={pw2} onChange={(e) => setPw2(e.target.value)} autoComplete="new-password" /></label>
+          <label>Nouveau mot de passe<input type="password" required minLength={8} value={pw} onChange={(e) => setPw(e.target.value)} autoComplete="new-password" /></label>
+          <label>Confirmer le mot de passe<input type="password" required minLength={8} value={pw2} onChange={(e) => setPw2(e.target.value)} autoComplete="new-password" /></label>
           <button className="btn" disabled={busy || !token}>{busy ? "Patientez…" : "Enregistrer"}</button>
           {!token && <p className="err">Lien incomplet : ouvrez le lien reçu par e-mail.</p>}
           {err && <p className="err">{err}</p>}

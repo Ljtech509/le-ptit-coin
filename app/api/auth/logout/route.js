@@ -1,6 +1,7 @@
 import { NextResponse } from "next/server";
-export async function POST() {
+import { revokeAdmin } from "@/lib/auth";
+export async function POST(req) {
   const res = NextResponse.json({ ok: true });
-  res.cookies.set("ptc", "", { path: "/", maxAge: 0 });
+  await revokeAdmin(req, res);
   return res;
 }

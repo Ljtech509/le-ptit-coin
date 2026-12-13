@@ -1,11 +1,18 @@
 import { NextResponse } from "next/server";
-import { makeToken } from "@/lib/auth";
+import { checkAdminCredentials, newAdminToken, setAdminCookie } from "@/lib/auth";
+import { rateLimit, tooMany } from "@/lib/ratelimit";
+import { clientIp } from "@/lib/security";
+import { adminLimitKey } from "@/lib/admin-core";
+// Connexion admin (utilisée aussi par la future app mobile : renvoie le jeton).
 export async function POST(req) {
-  const { password } = await req.json().catch(() => ({}));
-  if (!process.env.ADMIN_PASSWORD || password !== process.env.ADMIN_PASSWORD)
-    return NextResponse.json({ error: "Mot de passe incorrect" }, { status: 401 });
-  const token = makeToken();
+  const { email, password } = await req.json().catch(() => ({}));
+  if (!(await rateLimit(adminLimitKey(clientIp(req), email), 5, 900e3))) return tooMany();
+  if (!checkAdminCredentials(email, password)) {
+    await new Promise((r) => setTimeout(r, 600));
+    return NextResponse.json({ error: "Identifiants incorrects" }, { status: 401 });
+  }
+  const token = await newAdminToken();
   const res = NextResponse.json({ token });
-  res.cookies.set("ptc", token, { httpOnly: true, secure: process.env.NODE_ENV === "production", sameSite: "lax", path: "/", maxAge: 2592000 });
+  setAdminCookie(res, token);
   return res;
 }

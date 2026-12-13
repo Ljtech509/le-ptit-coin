@@ -32,7 +32,7 @@ export default function Compte() {
           </div>
           {mode === "signup" && <label>Nom et prénom<input required value={f.name} onChange={(e) => set("name", e.target.value)} autoComplete="name" /></label>}
           <label>E-mail<input type="email" required value={f.email} onChange={(e) => set("email", e.target.value)} autoComplete="email" /></label>
-          <label>Mot de passe<input type="password" required minLength={mode === "signup" ? 6 : undefined} value={f.password} onChange={(e) => set("password", e.target.value)} autoComplete={mode === "login" ? "current-password" : "new-password"} /></label>
+          <label>Mot de passe<input type="password" required minLength={mode === "signup" ? 8 : undefined} value={f.password} onChange={(e) => set("password", e.target.value)} autoComplete={mode === "login" ? "current-password" : "new-password"} /></label>
           <p className="small"><a className="lnk" href="/compte/mot-de-passe-oublie">Mot de passe oublié ?</a></p>
           <button className="btn" disabled={busy}>{busy ? "Patientez…" : mode === "login" ? "Se connecter" : "Créer mon compte"}</button>
           {err && <p className="err">{err}</p>}

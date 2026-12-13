@@ -1,21 +1,20 @@
 # Le P’tit Coin Bar-Resto — site + gestion
 
-## 1. Sur ton PC
-1. Installe Node.js (version LTS) : nodejs.org
-2. Crée une base Postgres gratuite sur neon.tech et copie le lien de connexion.
-3. Copie `.env.example` en `.env` et remplis les 4 valeurs.
-4. Mets tes photos dans `public/images/` avec ces noms exacts :
-   hero.jpg, piscine.jpg, reunion.jpg, anniversaire.jpg, autre.jpg, g1.jpg à g6.jpg
-   (JPG, largeur 1600 px max, moins de 500 Ko chacune).
-5. Dans le dossier : `npm install`, puis `npx prisma db push`, puis `npm run dev`
-6. Ouvre http://localhost:3000 (site) et http://localhost:3000/admin (gestion).
+## Variables à remplir sur Vercel (Settings → Environment Variables)
+Voir `.env.example`. Obligatoires : `DATABASE_URL`, `SESSION_SECRET` (32 caractères minimum ; sans elle, la connexion admin et les comptes clients renvoient une erreur), `ADMIN_EMAIL`, `ADMIN_PASSWORD`.
+Recommandées : `NEXT_PUBLIC_WHATSAPP` (boutons WhatsApp), `NEXT_PUBLIC_SITE_URL`, `GMAIL_USER` + `GMAIL_APP_PASSWORD`.
 
-## 2. Mise en ligne gratuite (Vercel)
-1. Mets le dossier sur GitHub (github.com, nouveau dépôt, envoie les fichiers).
-2. Sur vercel.com : Add New > Project > choisis le dépôt.
-3. Dans Environment Variables, ajoute DATABASE_URL, ADMIN_PASSWORD, SESSION_SECRET, NEXT_PUBLIC_WHATSAPP.
-4. Deploy. Tu obtiens un lien en .vercel.app.
+## Photos modifiables depuis l’admin
+Vercel → ton projet → **Storage → Create → Blob** → connecte-le au projet → **Redeploy**.
+Ensuite : icône compte → accès gestion → « Gestion des photos ».
+Sans stockage Blob, le site utilise les photos de `public/images/` (hero, piscine, reunion, anniversaire, autre, puis galerie `gallery-*.jpg` ou `g1.jpg`…).
 
-## 3. App mobile (à venir)
-L’API `/api/auth/login` renvoie un token (`Authorization: Bearer ...`) pour l’app Android/iOS.
-"# le-ptit-coin" 
+## Sur ton PC
+`npm install`, copie `.env.example` en `.env`, remplis-le, puis `npm run dev` → http://localhost:3000
+Tests : `npm test`
+
+## Sécurité en place
+Sessions admin en base (la déconnexion coupe l’accès), 5 essais de connexion par 15 min, anti-spam sur les réservations, validation des formulaires, e-mails protégés contre l’injection, en-têtes de sécurité, mots de passe de 8 caractères minimum.
+
+## App mobile (à venir)
+`POST /api/auth/login` avec `{ email, password }` admin renvoie un jeton (`Authorization: Bearer ...`).
