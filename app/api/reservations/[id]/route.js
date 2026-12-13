@@ -10,10 +10,10 @@ export async function PATCH(req, { params }) {
   if (["cash", "moncash", "natcash"].includes(b.payMode)) d.payMode = b.payMode;
   const r = await prisma.reservation.update({ where: { id: String(params.id) }, data: d }).catch(() => null);
   if (!r) return NextResponse.json({ error: "Introuvable" }, { status: 404 });
-  if (d.status && r.email) {
-    const u = await prisma.user.findUnique({ where: { email: r.email.trim().toLowerCase() } });
+  // Notification seulement au compte qui a fait la réservation (l'e-mail n'est pas vérifié).
+  if (d.status && r.userId) {
     const L = { confirmed: "confirmée", cancelled: "annulée", pending: "en attente" };
-    if (u) await prisma.notification.create({ data: { userId: u.id, title: "Réservation " + L[d.status], body: `Votre réservation du ${r.date} est ${L[d.status]}.` } });
+    await prisma.notification.create({ data: { userId: r.userId, title: "Réservation " + L[d.status], body: `Votre réservation du ${r.date} est ${L[d.status]}.` } }).catch(() => {});
   }
   return NextResponse.json(r);
 }

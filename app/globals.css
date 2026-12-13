@@ -22,3 +22,4 @@ label{display:flex;flex-direction:column;gap:6px;font-weight:600;font-size:.92re
 :focus-visible{outline:3px solid var(--mango);outline-offset:2px}
 @media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important;scroll-behavior:auto!important}}
 html{scroll-behavior:smooth}
+.card{background:#fff;color:var(--ink);border-radius:28px;padding:clamp(20px,4vw,40px)}.card.done{text-align:center}

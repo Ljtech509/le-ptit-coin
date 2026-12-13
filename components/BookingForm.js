@@ -13,6 +13,12 @@ export default function BookingForm() {
   const set = (k, v) => setF((o) => ({ ...o, [k]: v }));
   const toggle = (s) => set("services", f.services.includes(s) ? f.services.filter((x) => x !== s) : [...f.services, s]);
   useEffect(() => setMinDate(today()), []);
+  // Client connecté : nom, WhatsApp et e-mail déjà remplis
+  useEffect(() => {
+    fetch("/api/me").then((r) => (r.ok ? r.json() : null)).then((d) => {
+      if (d?.user) setF((o) => ({ ...o, name: o.name || d.user.name, whatsapp: o.whatsapp || d.user.whatsapp || "", email: o.email || d.user.email }));
+    }).catch(() => {});
+  }, []);
   useEffect(() => {
     const pick = () => { const t = new URLSearchParams(location.search).get("type") || location.hash.split("type=")[1]; if (TY.some(([v]) => v === t)) set("type", t); };
     pick(); addEventListener("hashchange", pick); return () => removeEventListener("hashchange", pick);

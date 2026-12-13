@@ -26,6 +26,10 @@ model Reservation {
   payMode   String   @default("cash")
   status    String   @default("pending")
   createdAt DateTime @default(now())
+  userId    String?
+  user      User?    @relation(fields: [userId], references: [id], onDelete: SetNull)
+
+  @@index([userId])
 }
 
 model User {
@@ -33,6 +37,8 @@ model User {
   name          String
   email         String          @unique
   passwordHash  String
+  whatsapp      String?
+  reservations  Reservation[]
   createdAt     DateTime        @default(now())
   notifications Notification[]
   resets        PasswordReset[]
