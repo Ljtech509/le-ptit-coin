@@ -16,6 +16,7 @@ export async function GET(req) {
     prisma.notification.findMany({ where: { userId: id }, orderBy: { createdAt: "desc" }, take: 50 }),
     prisma.reservation.findMany({ where: { userId: id }, orderBy: { date: "desc" }, take: 50, select: RES }),
     prisma.message.count({ where: { userId: id, fromAdmin: true, readByUser: false, hiddenForUser: false, deletedForAll: false } }),
+    prisma.message.updateMany({ where: { userId: id, fromAdmin: true, deliveredToUser: false }, data: { deliveredToUser: true } }).catch(() => {}),
   ]);
   return NextResponse.json({ user, notifications, reservations, unread: notifications.filter((n) => !n.read).length, unreadMessages });
 }

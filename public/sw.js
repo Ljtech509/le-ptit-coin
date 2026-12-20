@@ -6,16 +6,19 @@ self.addEventListener("push", (event) => {
   let d = {};
   try { d = event.data ? event.data.json() : {}; } catch (e) { d = { body: event.data && event.data.text() }; }
   const title = d.title || "Le P’tit Coin";
-  event.waitUntil(self.registration.showNotification(title, {
+  // Message reçu sur cet appareil : prévient le site (✓✓ gris chez l'expéditeur)
+  const ack = d.tag === "msg" ? fetch("/api/messages/delivered", { method: "POST", credentials: "same-origin" }).catch(() => {}) : Promise.resolve();
+  event.waitUntil(Promise.all([ack, self.registration.showNotification(title, {
     body: d.body || "",
     icon: "/icons/icon-192.png",
     badge: "/icons/badge-96.png",
     tag: d.tag || "ptc",
     renotify: true,          // sonne même si une notification du même type est déjà affichée
     silent: false,
-    vibrate: [180, 80, 180],
+    vibrate: [300, 120, 300, 120, 300],
+    requireInteraction: d.tag === "msg",
     data: { url: d.url || "/" },
-  }));
+  })]));
 });
 
 self.addEventListener("notificationclick", (event) => {

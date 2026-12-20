@@ -8,6 +8,7 @@ export async function GET(req) {
   const [items, unreadMessages] = await Promise.all([
     prisma.adminNotification.findMany({ orderBy: { createdAt: "desc" }, take: 100 }),
     prisma.message.count({ where: { fromAdmin: false, readByAdmin: false, hiddenForAdmin: false, deletedForAll: false } }),
+    prisma.message.updateMany({ where: { fromAdmin: false, deliveredToAdmin: false }, data: { deliveredToAdmin: true } }).catch(() => {}),
   ]);
   return NextResponse.json({ items, unread: items.filter((n) => !n.read).length, unreadMessages });
 }

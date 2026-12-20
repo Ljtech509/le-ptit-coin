@@ -97,3 +97,8 @@
 .sh-foot .push .btn.dark{background:transparent;color:var(--gold-2);box-shadow:inset 0 0 0 1.5px rgba(233,207,122,.6)}
 .sh-foot .push .btn:hover{color:var(--ink);filter:brightness(1.05)}.sh-foot .push .btn.dark:hover{color:#fff}
 .sh-foot .push-on button{all:unset;cursor:pointer;font-size:.82rem;color:#D9D0BC;text-decoration:underline;text-underline-offset:3px}
+/* Coches des messages */
+.tick{display:inline-flex;align-items:center;margin-left:2px}
+.tick.t-sent,.tick.t-delivered{color:#A39A88}
+.bub.mine .tick.t-sent,.bub.mine .tick.t-delivered{color:#B5AC98}
+.tick.t-read{color:var(--gold-2)}

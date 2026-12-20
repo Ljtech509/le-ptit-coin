@@ -100,6 +100,8 @@ model Message {
   hiddenForAdmin Boolean  @default(false)
   readByUser     Boolean  @default(false)
   readByAdmin    Boolean  @default(false)
+  deliveredToUser  Boolean @default(false)
+  deliveredToAdmin Boolean @default(false)
   createdAt      DateTime @default(now())
 
   @@index([userId, createdAt])

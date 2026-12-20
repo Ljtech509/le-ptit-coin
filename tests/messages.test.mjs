@@ -15,7 +15,7 @@ test("message masqué pour l'utilisateur → invisible pour lui seulement", () =
   assert.equal(viewMessage(m({ hiddenForUser: true }), "user"), null);
   assert.equal(viewMessage(m({ hiddenForUser: true }), "admin").text, "Bonjour");
 });
-test("supprimé pour tous → deleted, texte vide", () => assert.deepEqual(viewMessage(m({ deletedForAll: true }), "admin"), { id: "m", mine: false, text: "", deleted: true, createdAt: "2026-12-19" }));
+test("supprimé pour tous → deleted, texte vide", () => assert.deepEqual(viewMessage(m({ deletedForAll: true }), "admin"), { id: "m", mine: false, text: "", deleted: true, createdAt: "2026-12-19", status: undefined }));
 test("mine selon le côté", () => { assert.equal(viewMessage(m(), "user").mine, true); assert.equal(viewMessage(m(), "admin").mine, false); });
 test("statut en cours de vérification", () => { assert.ok(STATUSES.includes("verifying")); assert.equal(STATUS_LABEL.verifying, "En cours de vérification"); });
 import { messageNotice } from "../lib/messages-core.js";
@@ -31,3 +31,14 @@ test("import Blob unique : le site est régénéré après l'import", () => {
   const s = fs.readFileSync("lib/media.js", "utf8");
   assert.match(s, /createMany[\s\S]{0,200}revalidatePath\("\/"\)/);
 });
+test("coches : envoyé, reçu, lu (côté client)", () => {
+  assert.equal(viewMessage(m(), "user").status, "sent");
+  assert.equal(viewMessage(m({ deliveredToAdmin: true }), "user").status, "delivered");
+  assert.equal(viewMessage(m({ deliveredToAdmin: true, readByAdmin: true }), "user").status, "read");
+  assert.equal(viewMessage(m({ readByAdmin: true }), "user").status, "read");
+});
+test("coches : côté bar", () => {
+  assert.equal(viewMessage(m({ fromAdmin: true, deliveredToUser: true }), "admin").status, "delivered");
+  assert.equal(viewMessage(m({ fromAdmin: true }), "user").status, undefined);
+});
+test("coches : message du bar lu par le client", () => assert.equal(viewMessage(m({ fromAdmin: true, readByUser: true }), "admin").status, "read"));

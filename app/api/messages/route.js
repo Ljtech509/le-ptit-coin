@@ -15,7 +15,7 @@ export async function GET(req) {
   const u = await owner(req);
   if (!u) return noAuth();
   const rows = await prisma.message.findMany({ where: { userId: u.id }, orderBy: { createdAt: "asc" }, take: 300 });
-  await prisma.message.updateMany({ where: { userId: u.id, fromAdmin: true, readByUser: false }, data: { readByUser: true } });
+  await prisma.message.updateMany({ where: { userId: u.id, fromAdmin: true, readByUser: false }, data: { readByUser: true, deliveredToUser: true } });
   return NextResponse.json({ messages: rows.map((m) => viewMessage(m, "user")).filter(Boolean) });
 }
 export async function POST(req) {
@@ -24,7 +24,7 @@ export async function POST(req) {
   if (!(await rateLimit("msg:" + u.id, 20, 600e3))) return tooMany();
   const v = validateMessage((await req.json().catch(() => ({}))).body);
   if (!v.ok) return NextResponse.json({ error: v.error }, { status: 400 });
-  const m = await prisma.message.create({ data: { userId: u.id, body: v.text, readByUser: true } });
+  const m = await prisma.message.create({ data: { userId: u.id, body: v.text, readByUser: true, deliveredToUser: true } });
   await prisma.adminNotification.create({ data: { ...messageNotice(u.name, false), link: "messages:" + u.id } }).catch(() => {});
   await notifyAdmins("admin-message", { name: u.name });
   return NextResponse.json({ message: viewMessage(m, "user") });
