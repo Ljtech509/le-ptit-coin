@@ -16,7 +16,8 @@ export async function GET(req) {
   if (!(await isAdmin(req))) return deny();
   const row = await getAdminRow();
   const c = contactFrom(row);
-  return NextResponse.json({ email: await adminEmail(), whatsapp: c.wa, phone: row?.phone ?? "", passwordInBase: Boolean(row?.passwordHash) });
+  return NextResponse.json({ email: await adminEmail(), whatsapp: c.wa, phone: row?.phone ?? "", passwordInBase: Boolean(row?.passwordHash),
+    secretOk: (process.env.SESSION_SECRET || "").length >= 32, pushOk: Boolean(process.env.VAPID_PUBLIC_KEY && process.env.VAPID_PRIVATE_KEY), blobOk: Boolean(process.env.BLOB_READ_WRITE_TOKEN) });
 }
 
 // action : email | password | contact | logoutOthers

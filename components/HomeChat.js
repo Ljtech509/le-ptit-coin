@@ -35,7 +35,7 @@ function MiniAuth({ onDone }) {
     const r = await fetch(mode === "login" ? "/api/users/login" : "/api/users/register", { method: "POST", headers: J, body: JSON.stringify(f) }).catch(() => null);
     const d = r ? await r.json().catch(() => ({})) : {};
     setBusy(false);
-    if (!r?.ok) return setErr(d.error || "Connexion impossible.");
+    if (!r?.ok) return setErr(d.error || (r ? `Erreur du serveur (${r.status}). Réessayez dans un instant.` : "Pas de connexion internet. Vérifiez votre réseau et réessayez."));
     onDone();
   }
   return (<form className="hc-auth" onSubmit={submit}>

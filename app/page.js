@@ -7,6 +7,7 @@ import { getSiteImages } from "@/lib/media";
 import { waLink, ADDRESS } from "@/lib/site";
 import { getContact } from "@/lib/settings";
 import HomeChat from "@/components/HomeChat";
+import PushControls from "@/components/PushControls";
 import "./site.css";
 
 // Page statique : régénérée seulement quand une photo change dans la gestion.
@@ -106,6 +107,7 @@ export default async function Home() {
       <p className="brand">Le P’tit <span>Coin</span></p>
       <p>{ADDRESS}</p>
       <p className="foot-links"><a href="#espaces">Espaces</a><a href="#reserver">Réserver</a><a href="/compte">Mon compte</a></p>
+      <PushControls />
       <p className="small-foot">© {new Date().getFullYear()} Le P’tit Coin Bar-Resto</p></div></footer>
 
     <HomeChat />

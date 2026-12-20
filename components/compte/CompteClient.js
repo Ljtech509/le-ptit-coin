@@ -4,6 +4,7 @@ import AppShell, { Icon } from "@/components/AppShell";
 import Chat from "@/components/Chat";
 import Slides from "@/components/Slides";
 import { notifKind, money, initials } from "@/lib/account-core";
+import PushControls from "@/components/PushControls";
 
 const J = { "Content-Type": "application/json" };
 const TYPES = { piscine: "Espace piscine", reunion: "Réunion / Conférence", anniversaire: "Anniversaire", autre: "Autre événement" };
@@ -15,7 +16,7 @@ const htg = (n) => n.toLocaleString("fr-FR") + " HTG";
 async function call(url, method, body) {
   const r = await fetch(url, { method, headers: J, body: body ? JSON.stringify(body) : undefined }).catch(() => null);
   const d = r ? await r.json().catch(() => ({})) : {};
-  return { ok: !!r?.ok, error: d.error || (r ? "Une erreur est survenue." : "Connexion impossible."), data: d };
+  return { ok: !!r?.ok, error: d.error || (r ? `Erreur du serveur (${r.status}). Réessayez dans un instant.` : "Pas de connexion internet. Vérifiez votre réseau et réessayez."), data: d };
 }
 
 export default function CompteClient({ images = [], wa = "" }) {
@@ -41,6 +42,7 @@ export default function CompteClient({ images = [], wa = "" }) {
     <AppShell items={items} active={tab} onSelect={select} subtitle="Espace client"
       footer={<>
         <div className="who"><span className="av" aria-hidden="true">{initials(me.user.name)}</span><div><b>{me.user.name}</b><small>Membre depuis {month(me.user.createdAt)}</small></div></div>
+        <PushControls role="user" />
         <a href="/#reserver"><Icon name="site" />Nouvelle réservation</a>
         <button onClick={logout}><Icon name="out" />Se déconnecter</button></>}>
       {tab === "resa" && <Reservations me={me} wa={wa} />}

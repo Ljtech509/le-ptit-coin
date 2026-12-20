@@ -34,7 +34,7 @@
 /* Réservations (espace client) */
 .resa{background:#fff;border-radius:20px;padding:18px 20px;border:1px solid var(--line);border-left:4px solid var(--gold);box-shadow:0 8px 24px rgba(22,19,14,.05);animation:shin .3s both}
 .resa.st-b-confirmed{border-left-color:var(--ok)}.resa.st-b-verifying{border-left-color:var(--verif)}.resa.st-b-cancelled{border-left-color:#B9AFAF;opacity:.8}
-.resa-top{display:flex;justify-content:space-between;gap:12px;align-items:flex-start}.resa h3{font-size:1.35rem}.resa-top p{margin:4px 0 0;color:var(--muted);font-weight:600;text-transform:capitalize}
+.resa-top{display:flex;justify-content:space-between;gap:12px;align-items:flex-start}.resa h3{font-size:1.35rem}.resa-top p{margin:4px 0 0;color:var(--muted);font-weight:600}.resa-top p::first-letter{text-transform:uppercase}
 .pay-row{margin:14px 0 6px}.pay-row p{margin:8px 0 0;font-size:.92rem}.bar{height:8px;border-radius:99px;background:var(--sand);overflow:hidden}.bar i{display:block;height:100%;background:var(--goldgrad);border-radius:99px}
 .resa-cta{display:flex;flex-wrap:wrap;gap:8px;margin-top:14px}
 .prof-grid{display:grid;gap:16px}@media(min-width:900px){.prof-grid{grid-template-columns:1fr 1fr}.prof-grid .danger{grid-column:1/-1}}

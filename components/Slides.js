@@ -11,7 +11,7 @@ export default function Slides({ images, seconds = 6, className = "", label, pri
     <div className={"slides " + className} role={label ? "img" : undefined} aria-label={label}>
       {css && <style>{css}</style>}
       {list.map((src, i) => (
-        <div key={src + i} className="slide" style={n > 1 ? { animation: `${name} ${T}s linear ${i * s - fade}s infinite`, opacity: i === 0 ? 1 : 0 } : { opacity: 1 }}>
+        <div key={src + i} className="slide" style={n > 1 ? { "--anim": `${name} ${T}s linear ${i * s - fade}s infinite`, opacity: i === 0 ? 1 : 0 } : { opacity: 1 }}>
           <Image src={src} alt="" fill sizes={sizes} quality={82} priority={priority && i === 0} loading={priority && i === 0 ? undefined : "lazy"} style={{ objectFit: "cover" }} />
         </div>
       ))}

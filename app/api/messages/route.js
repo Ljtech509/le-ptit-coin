@@ -3,6 +3,7 @@ import { prisma } from "@/lib/db";
 import { userIdFromReq } from "@/lib/users";
 import { validateMessage, viewMessage, messageNotice } from "@/lib/messages-core";
 import { rateLimit, tooMany } from "@/lib/ratelimit";
+import { notifyAdmins } from "@/lib/push";
 
 const noAuth = () => NextResponse.json({ error: "Connectez-vous pour écrire au P’tit Coin." }, { status: 401 });
 async function owner(req) {
@@ -25,5 +26,6 @@ export async function POST(req) {
   if (!v.ok) return NextResponse.json({ error: v.error }, { status: 400 });
   const m = await prisma.message.create({ data: { userId: u.id, body: v.text, readByUser: true } });
   await prisma.adminNotification.create({ data: { ...messageNotice(u.name, false), link: "messages:" + u.id } }).catch(() => {});
+  await notifyAdmins("admin-message", { name: u.name });
   return NextResponse.json({ message: viewMessage(m, "user") });
 }

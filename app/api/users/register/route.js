@@ -2,8 +2,11 @@ import { NextResponse } from "next/server";
 import { prisma } from "@/lib/db";
 import { hashPassword, setUserCookie, normEmail, validEmail } from "@/lib/users";
 import { rateLimit, tooMany } from "@/lib/ratelimit";
-import { clientIp } from "@/lib/security";
+import { clientIp, getSecret } from "@/lib/security";
+const unavailable = () => NextResponse.json({ error: "Les comptes sont momentanément indisponibles. Réessayez plus tard ou écrivez-nous sur WhatsApp." }, { status: 503 });
 export async function POST(req) {
+  // Vérifie la clé des sessions AVANT de créer quoi que ce soit (sinon compte créé mais session impossible)
+  try { getSecret(); } catch (e) { console.error(e.message); return unavailable(); }
   if (!(await rateLimit("reg:" + clientIp(req), 5, 3600e3))) return tooMany();
   const b = await req.json().catch(() => ({}));
   const name = String(b.name || "").trim().slice(0, 80), email = normEmail(b.email), pw = String(b.password || "");

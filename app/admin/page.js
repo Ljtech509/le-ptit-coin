@@ -4,6 +4,7 @@ import AppShell, { Icon } from "@/components/AppShell";
 import MediaManager from "@/components/admin/MediaManager";
 import AdminMessages from "@/components/admin/AdminMessages";
 import AdminSettings from "@/components/admin/AdminSettings";
+import PushControls from "@/components/PushControls";
 import "./admin.css";
 
 const TYPES = { piscine: "Espace piscine", reunion: "Réunion / Conférence", anniversaire: "Anniversaire", autre: "Autre événement" };
@@ -57,7 +58,7 @@ export default function Admin() {
   const title = tab === "all" ? "Vue d’ensemble" : TYPES[tab] || { messages: "Messages", notif: "Notifications", photos: "Photos du site", compte: "Informations personnelles et sécurité" }[tab];
   return (
     <AppShell items={items} active={tab} onSelect={go} subtitle="Gestion"
-      footer={<><a href="/"><Icon name="site" />Voir le site</a>
+      footer={<><PushControls role="admin" /><a href="/"><Icon name="site" />Voir le site</a>
         <button onClick={async () => { await fetch("/api/auth/logout", { method: "POST" }); location.href = "/compte"; }}><Icon name="out" />Se déconnecter</button></>}>
       <div className="pg-head"><div><h1>{title}</h1><span className="rule" /></div>
         {tab === "notif" && notifs.unread > 0 && <button className="btn sm dark" onClick={async () => { await fetch("/api/admin/notifications", { method: "PATCH", headers: H, body: "{}" }); loadN(); }}>Tout marquer comme lu</button>}</div>

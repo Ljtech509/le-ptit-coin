@@ -17,6 +17,7 @@ const nextConfig = {
       { source: "/(.*)", headers: security },
       { source: "/(admin|compte)(.*)", headers: [{ key: "X-Robots-Tag", value: "noindex, nofollow" }, { key: "Cache-Control", value: "no-store" }] },
       { source: "/api/(.*)", headers: [{ key: "Cache-Control", value: "no-store" }] },
+      { source: "/sw.js", headers: [{ key: "Cache-Control", value: "no-cache, no-store, must-revalidate" }, { key: "Service-Worker-Allowed", value: "/" }] },
     ];
   },
 };

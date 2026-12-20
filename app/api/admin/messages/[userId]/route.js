@@ -2,6 +2,7 @@ import { NextResponse } from "next/server";
 import { prisma } from "@/lib/db";
 import { isAdmin } from "@/lib/auth";
 import { validateMessage, viewMessage, messageNotice } from "@/lib/messages-core";
+import { notifyUser } from "@/lib/push";
 
 const deny = () => NextResponse.json({ error: "Non autorisé" }, { status: 401 });
 export async function GET(req, { params }) {
@@ -23,5 +24,6 @@ export async function POST(req, { params }) {
   if (!v.ok) return NextResponse.json({ error: v.error }, { status: 400 });
   const m = await prisma.message.create({ data: { userId, fromAdmin: true, body: v.text, readByAdmin: true } });
   await prisma.notification.create({ data: { userId, ...messageNotice("", true) } }).catch(() => {});
+  await notifyUser(userId, "user-message");
   return NextResponse.json({ message: viewMessage(m, "admin") });
 }

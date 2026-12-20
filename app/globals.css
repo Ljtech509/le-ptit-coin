@@ -28,11 +28,13 @@ input:focus,select:focus,textarea:focus{outline:0;border-color:var(--gold);box-s
 .rule{display:block;width:64px;height:2px;background:var(--goldgrad);border:0;margin:14px 0 18px}
 :focus-visible{outline:3px solid var(--gold);outline-offset:2px}
 html{scroll-behavior:smooth}
-@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important;scroll-behavior:auto!important}}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important;scroll-behavior:auto!important}
+  /* Photos d’accueil et des espaces : on garde le fondu (doux), sans le zoom */
+  .slides .slide{animation:var(--anim)!important;transform:none!important}}
 /* Statuts de réservation */
 .st{display:inline-flex;align-items:center;gap:6px;border-radius:999px;padding:3px 12px;font-size:.8rem;font-weight:700;white-space:nowrap}
 .st::before{content:"";width:7px;height:7px;border-radius:50%;background:currentColor}
 .st-pending{background:#FBF1DC;color:var(--wait)}.st-verifying{background:#E7EEF8;color:var(--verif)}.st-confirmed{background:#E4F2EA;color:var(--ok)}.st-cancelled{background:#F1ECEC;color:#7A6A6A}
 /* Diaporama en fondu (composant Slides) */
 .slides{position:absolute;inset:0;overflow:hidden;background:#1d1912}
-.slide{position:absolute;inset:0;will-change:opacity,transform}
+.slide{position:absolute;inset:0;will-change:opacity,transform;animation:var(--anim)}

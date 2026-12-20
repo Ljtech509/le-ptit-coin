@@ -20,7 +20,11 @@ export default function AdminSettings() {
   }
   useEffect(() => { load(); }, []);
   if (!s) return msg.load ? <Note m={msg.load} /> : <p>Chargement…</p>;
+  const warn = [!s.secretOk && "SESSION_SECRET manque ou fait moins de 32 caractères : les clients ne peuvent ni créer de compte ni se connecter.",
+    !s.pushOk && "VAPID_PUBLIC_KEY / VAPID_PRIVATE_KEY manquent : les notifications sur téléphone sont désactivées.",
+    !s.blobOk && "BLOB_READ_WRITE_TOKEN manque : impossible d’ajouter des photos."].filter(Boolean);
   return (<div className="set-grid">
+    {warn.length > 0 && <div className="notice warn" style={{ gridColumn: "1/-1", margin: 0 }}><b>Réglages Vercel à compléter :</b><ul style={{ margin: "6px 0 0", paddingLeft: 18 }}>{warn.map((w) => <li key={w}>{w}</li>)}</ul><p className="small" style={{ margin: "6px 0 0" }}>Vercel → Settings → Environment Variables, puis Redeploy.</p></div>}
     <form className="panel" onSubmit={async (e) => { e.preventDefault(); const r = await call({ action: "contact", ...contact }); say("c", r.ok, r.ok ? "Numéros enregistrés : le site est mis à jour." : r.error); if (r.ok) setContact({ whatsapp: r.d.whatsapp, phone: r.d.phone }); }}>
       <h2>Numéros affichés sur le site</h2>
       <p className="small">Les boutons WhatsApp et Appeler du site utilisent ces numéros. Laissez vide pour masquer le bouton.</p>

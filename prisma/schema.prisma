@@ -122,3 +122,16 @@ model AdminSetting {
   phone        String?
   updatedAt    DateTime @updatedAt
 }
+
+model PushSubscription {
+  id        String   @id @default(cuid())
+  endpoint  String   @unique
+  p256dh    String
+  auth      String
+  userId    String?
+  isAdmin   Boolean  @default(false)
+  createdAt DateTime @default(now())
+
+  @@index([userId])
+  @@index([isAdmin])
+}

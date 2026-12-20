@@ -2,6 +2,7 @@ import { NextResponse } from "next/server";
 import { prisma } from "@/lib/db";
 import { isAdmin } from "@/lib/auth";
 import { STATUSES, STATUS_LABEL } from "@/lib/validate";
+import { notifyUser } from "@/lib/push";
 export async function PATCH(req, { params }) {
   if (!(await isAdmin(req))) return NextResponse.json({ error: "Non autorisé" }, { status: 401 });
   const b = await req.json().catch(() => ({})), d = {};
@@ -15,6 +16,7 @@ export async function PATCH(req, { params }) {
   if (d.status && r.userId) {
     const l = STATUS_LABEL[d.status].toLowerCase();
     await prisma.notification.create({ data: { userId: r.userId, title: "Réservation " + l, body: `Votre réservation du ${r.date} est ${l}.` } }).catch(() => {});
+    await notifyUser(r.userId, "user-status", { label: l, date: r.date });
   }
   return NextResponse.json(r);
 }
