@@ -5,6 +5,7 @@ import MediaManager from "@/components/admin/MediaManager";
 import AdminMessages from "@/components/admin/AdminMessages";
 import AdminSettings from "@/components/admin/AdminSettings";
 import PushControls from "@/components/PushControls";
+import LiveAlerts from "@/components/LiveAlerts";
 import "./admin.css";
 
 const TYPES = { piscine: "Espace piscine", reunion: "Réunion / Conférence", anniversaire: "Anniversaire", autre: "Autre événement" };
@@ -30,8 +31,7 @@ export default function Admin() {
     const OK = ["all", "piscine", "reunion", "anniversaire", "autre", "messages", "notif", "photos", "compte"];
     const h = () => { const k = location.hash.slice(1); if (OK.includes(k)) setTab(k); };
     h(); addEventListener("hashchange", h);
-    const t = setInterval(() => { if (!document.hidden) loadN(); }, 20000);
-    return () => { clearInterval(t); removeEventListener("hashchange", h); };
+    return () => removeEventListener("hashchange", h);
   }, [load, loadN]);
   const go = (k) => { setTab(k); history.replaceState(null, "", "#" + k); };
   const patch = async (id, d) => { await fetch("/api/reservations/" + id, { method: "PATCH", headers: H, body: JSON.stringify(d) }); load(); };
@@ -114,5 +114,6 @@ export default function Admin() {
 
       {tab === "photos" && <MediaManager />}
       {tab === "compte" && <AdminSettings />}
+      <LiveAlerts role="admin" onChange={() => loadN()} />
     </AppShell>);
 }

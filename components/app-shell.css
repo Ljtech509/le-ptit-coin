@@ -102,3 +102,9 @@
 .tick.t-sent,.tick.t-delivered{color:#A39A88}
 .bub.mine .tick.t-sent,.bub.mine .tick.t-delivered{color:#B5AC98}
 .tick.t-read{color:var(--gold-2)}
+/* Bandeau d'alerte en haut de l'écran (application ouverte) */
+.live-toast{position:fixed;left:50%;top:max(12px,env(safe-area-inset-top));transform:translateX(-50%);z-index:80;display:flex;gap:12px;align-items:center;width:min(420px,calc(100vw - 24px));padding:12px 14px;border-radius:18px;background:rgba(22,19,14,.96);color:#fff;text-decoration:none;box-shadow:0 18px 40px rgba(0,0,0,.35),inset 0 0 0 1px rgba(233,207,122,.45);animation:ltin .35s cubic-bezier(.2,.9,.3,1.2) both}
+@keyframes ltin{from{opacity:0;transform:translate(-50%,-30px)}}
+.lt-ico{display:grid;place-items:center;width:40px;height:40px;border-radius:12px;background:var(--goldgrad);color:var(--ink);font-family:var(--display);font-weight:700;flex:none}
+.lt-txt b{display:block;font-size:.95rem}.lt-txt small{color:var(--gold-2)}
+@media(max-width:600px){.kpis:has(>:nth-child(4)){grid-template-columns:repeat(2,minmax(0,1fr))}}

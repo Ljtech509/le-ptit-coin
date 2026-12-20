@@ -8,7 +8,9 @@ self.addEventListener("push", (event) => {
   const title = d.title || "Le P’tit Coin";
   // Message reçu sur cet appareil : prévient le site (✓✓ gris chez l'expéditeur)
   const ack = d.tag === "msg" ? fetch("/api/messages/delivered", { method: "POST", credentials: "same-origin" }).catch(() => {}) : Promise.resolve();
-  event.waitUntil(Promise.all([ack, self.registration.showNotification(title, {
+  const tell = self.clients.matchAll({ type: "window", includeUncontrolled: true }).then((cs) => cs.forEach((c) => c.postMessage({ type: "ptc-push", tag: d.tag })));
+  const badge = typeof d.count === "number" && self.navigator.setAppBadge ? (d.count ? self.navigator.setAppBadge(d.count) : self.navigator.clearAppBadge()).catch(() => {}) : Promise.resolve();
+  event.waitUntil(Promise.all([ack, tell, badge, self.registration.showNotification(title, {
     body: d.body || "",
     icon: "/icons/icon-192.png",
     badge: "/icons/badge-96.png",

@@ -8,6 +8,7 @@ import { waLink, ADDRESS } from "@/lib/site";
 import { getContact } from "@/lib/settings";
 import HomeChat from "@/components/HomeChat";
 import PushControls from "@/components/PushControls";
+import LiveAlerts from "@/components/LiveAlerts";
 import "./site.css";
 
 // Page statique : régénérée seulement quand une photo change dans la gestion.
@@ -111,6 +112,7 @@ export default async function Home() {
       <p className="small-foot">© {new Date().getFullYear()} Le P’tit Coin Bar-Resto</p></div></footer>
 
     <HomeChat />
+    <LiveAlerts role="user" />
     <div className="mbar" aria-label="Actions rapides">
       <a className="btn" href="#reserver">Réserver</a>
       {WA && <a className="btn wa" href={waLink(WA, "Bonjour Le P’tit Coin, je voudrais des informations.")} target="_blank" rel="noopener noreferrer">WhatsApp</a>}

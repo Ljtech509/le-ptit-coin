@@ -5,6 +5,7 @@ import Chat from "@/components/Chat";
 import Slides from "@/components/Slides";
 import { notifKind, money, initials } from "@/lib/account-core";
 import PushControls from "@/components/PushControls";
+import LiveAlerts from "@/components/LiveAlerts";
 
 const J = { "Content-Type": "application/json" };
 const TYPES = { piscine: "Espace piscine", reunion: "Réunion / Conférence", anniversaire: "Anniversaire", autre: "Autre événement" };
@@ -53,6 +54,7 @@ export default function CompteClient({ images = [], wa = "" }) {
       </>)}
       {tab === "notif" && <Notifications me={me} reload={load} />}
       {tab === "profil" && <Profile me={me} reload={load} onDeleted={() => setMe(null)} />}
+      <LiveAlerts role="user" onChange={() => load()} />
     </AppShell>);
 }
 

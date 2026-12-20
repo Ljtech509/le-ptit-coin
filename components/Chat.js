@@ -1,5 +1,6 @@
 "use client";
 import { useCallback, useEffect, useRef, useState } from "react";
+import { playReceived, playSent } from "@/lib/sound";
 const J = { "Content-Type": "application/json" };
 // ✓ envoyé, ✓✓ reçu, ✓✓ or lu
 const TICK = { sent: "Envoyé", delivered: "Reçu", read: "Lu" };
@@ -9,22 +10,6 @@ function Ticks({ status }) {
   return (<span className={"tick t-" + status} role="img" aria-label={TICK[status]} title={TICK[status]}>
     <svg width={two ? 18 : 12} height="11" viewBox={two ? "0 0 18 11" : "0 0 12 11"} fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
       <path d="M1 6l3.5 3.5L11 2" />{two && <path d="M7.5 9.5L14 2" />}</svg></span>);
-}
-// Petit son « or » joué par le site (le navigateur l'autorise après un premier toucher sur la page)
-let actx = null;
-// iPhone : le son se débloque au toucher et se rebloque quand l'application passe en arrière-plan → on réessaie à chaque toucher
-const unlock = () => { try { actx = actx || new (window.AudioContext || window.webkitAudioContext)(); if (actx.state !== "running") actx.resume(); } catch {} };
-if (typeof window !== "undefined") ["pointerdown", "touchend", "keydown"].forEach((ev) => addEventListener(ev, unlock, { passive: true }));
-function chime() {
-  try {
-    if (!actx) return; if (actx.state !== "running") actx.resume().catch(() => {}); const t = actx.currentTime;
-    [[880, 0], [1318.5, 0.12]].forEach(([f, d]) => {
-      const o = actx.createOscillator(), g = actx.createGain(); o.type = "sine"; o.frequency.value = f;
-      g.gain.setValueAtTime(0.0001, t + d); g.gain.exponentialRampToValueAtTime(0.25, t + d + 0.02); g.gain.exponentialRampToValueAtTime(0.0001, t + d + 0.45);
-      o.connect(g).connect(actx.destination); o.start(t + d); o.stop(t + d + 0.5);
-    });
-    navigator.vibrate?.(120);
-  } catch {}
 }
 const time = (d) => new Date(d).toLocaleString("fr-FR", { day: "numeric", month: "short", hour: "2-digit", minute: "2-digit" });
 
@@ -40,11 +25,16 @@ export default function Chat({ url, deleteUrl, title, subtitle, emptyText, onRea
     const d = await r.json(), list = d.messages || [];
     // Nouveau message de l'autre pendant que la conversation est ouverte : son
     const seen = seenIds.current;
-    if (seen && list.some((m) => !m.mine && !seen.has(m.id))) chime();
+    if (seen && list.some((m) => !m.mine && !seen.has(m.id))) playReceived();
     seenIds.current = new Set(list.map((m) => m.id));
     setMsgs(list);
     if (!read.current) { read.current = true; readCb.current?.(); }
   }, [url]);
+  useEffect(() => {
+    const onSw = (e) => { if (e.data?.type === "ptc-push" && !document.hidden) load(); };
+    navigator.serviceWorker?.addEventListener("message", onSw);
+    return () => navigator.serviceWorker?.removeEventListener("message", onSw);
+  }, [load]);
   useEffect(() => { setMsgs(null); read.current = false; seenIds.current = null; load(); const t = setInterval(() => { if (!document.hidden) load(); }, 10000); return () => clearInterval(t); }, [load]);
   useEffect(() => { if (msgs) { end.current?.scrollIntoView({ behavior: first.current ? "auto" : "smooth", block: "end" }); first.current = false; } }, [msgs?.length]);
   async function send(e) {
@@ -54,7 +44,7 @@ export default function Chat({ url, deleteUrl, title, subtitle, emptyText, onRea
     const d = r ? await r.json().catch(() => ({})) : {};
     setBusy(false);
     if (!r?.ok) return setErr(d.error || "Envoi impossible. Vérifiez votre connexion.");
-    setText(""); seenIds.current?.add(d.message.id); setMsgs((m) => [...(m || []), d.message]);
+    setText(""); playSent(); seenIds.current?.add(d.message.id); setMsgs((m) => [...(m || []), d.message]);
   }
   async function remove(id, scope) {
     setMenu(null);
