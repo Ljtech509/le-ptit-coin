@@ -15,6 +15,7 @@ export async function POST(req) {
   const uid = userIdFromReq(req);
   const owner = uid && (await prisma.user.findUnique({ where: { id: uid }, select: { id: true } }));
   const r = await prisma.reservation.create({ data: { ...v.data, userId: owner ? owner.id : null } });
+  await prisma.adminNotification.create({ data: { title: "Nouvelle réservation", body: `${v.data.name} — ${v.data.type}, le ${v.data.date} (${v.data.adults + v.data.kids} pers.)`, link: "reservations" } }).catch(() => {});
   return NextResponse.json({ id: r.id });
 }
 export async function GET(req) {

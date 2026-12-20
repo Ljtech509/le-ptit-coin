@@ -1,3 +1,6 @@
+// Seul le stockage photos de CE projet peut passer par l'optimiseur d'images (protège le quota gratuit)
+const blobId = String(process.env.BLOB_READ_WRITE_TOKEN || "").split("_")[3];
+const blobHosts = blobId && /^[a-z0-9]+$/i.test(blobId) ? [{ protocol: "https", hostname: `${blobId.toLowerCase()}.public.blob.vercel-storage.com` }] : [];
 /** @type {import('next').NextConfig} */
 const security = [
   { key: "X-Frame-Options", value: "DENY" },
@@ -8,6 +11,7 @@ const security = [
 ];
 const nextConfig = {
   poweredByHeader: false,
+  images: { remotePatterns: blobHosts, minimumCacheTTL: 2678400 },
   async headers() {
     return [
       { source: "/(.*)", headers: security },

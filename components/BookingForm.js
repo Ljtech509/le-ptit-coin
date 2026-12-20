@@ -7,7 +7,7 @@ const STEPS = ["Votre événement", "Services", "Vos coordonnées"];
 const today = () => new Intl.DateTimeFormat("en-CA", { timeZone: "America/Port-au-Prince" }).format(new Date());
 const fmt = (d) => d ? new Date(d + "T12:00").toLocaleDateString("fr-FR", { weekday: "long", day: "numeric", month: "long", year: "numeric" }) : "";
 
-export default function BookingForm() {
+export default function BookingForm({ wa = "" }) {
   const [f, setF] = useState({ type: "piscine", adults: 1, kids: 0, services: [], payMode: "cash", website: "" });
   const [minDate, setMinDate] = useState(""), [step, setStep] = useState(0), [state, setState] = useState("idle"), [err, setErr] = useState("");
   const set = (k, v) => setF((o) => ({ ...o, [k]: v }));
@@ -21,9 +21,10 @@ export default function BookingForm() {
   }, []);
   useEffect(() => {
     const pick = () => { const t = new URLSearchParams(location.search).get("type") || location.hash.split("type=")[1]; if (TY.some(([v]) => v === t)) set("type", t); };
-    pick(); addEventListener("hashchange", pick); return () => removeEventListener("hashchange", pick);
+    const ev = (e) => { if (TY.some(([v]) => v === e.detail)) { set("type", e.detail); setStep(0); } };
+    pick(); addEventListener("hashchange", pick); addEventListener("ptc:type", ev);
+    return () => { removeEventListener("hashchange", pick); removeEventListener("ptc:type", ev); };
   }, []);
-  const wa = (process.env.NEXT_PUBLIC_WHATSAPP || "").replace(/\D/g, "");
 
   function next(e) {
     e.preventDefault(); setErr("");

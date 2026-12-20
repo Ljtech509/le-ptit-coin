@@ -1,7 +1,8 @@
 import { NextResponse } from "next/server";
 import crypto from "crypto";
 import { prisma } from "@/lib/db";
-import { checkAdminCredentials, createAdminSession } from "@/lib/auth";
+import { verifyAdmin, createAdminSession } from "@/lib/auth";
+import { adminEmail } from "@/lib/settings";
 import { rateLimit, tooMany } from "@/lib/ratelimit";
 import { hashToken, normEmail, validEmail } from "@/lib/users";
 import { sendMail } from "@/lib/mail";
@@ -13,9 +14,9 @@ export async function POST(req) {
   if (!validEmail(email)) return NextResponse.json({ error: "E-mail invalide." }, { status: 400 });
 
   // Accès gestion : e-mail admin + mot de passe admin (variables Vercel)
-  if (b.password && email === normEmail(process.env.ADMIN_EMAIL)) {
+  if (b.password && email === (await adminEmail())) {
     if (!(await rateLimit(adminLimitKey(clientIp(req), email), 5, 900e3))) return tooMany();
-    if (checkAdminCredentials(email, b.password)) {
+    if (await verifyAdmin(email, b.password)) {
       const res = NextResponse.json({ admin: true });
       await createAdminSession(res);
       return res;

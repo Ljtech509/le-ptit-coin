@@ -12,11 +12,12 @@ export async function GET(req) {
   const id = userIdFromReq(req);
   const user = id && (await prisma.user.findUnique({ where: { id }, select: { id: true, name: true, email: true, whatsapp: true, createdAt: true } }));
   if (!user) return noAuth();
-  const [notifications, reservations] = await Promise.all([
+  const [notifications, reservations, unreadMessages] = await Promise.all([
     prisma.notification.findMany({ where: { userId: id }, orderBy: { createdAt: "desc" }, take: 50 }),
     prisma.reservation.findMany({ where: { userId: id }, orderBy: { date: "desc" }, take: 50, select: RES }),
+    prisma.message.count({ where: { userId: id, fromAdmin: true, readByUser: false, hiddenForUser: false, deletedForAll: false } }),
   ]);
-  return NextResponse.json({ user, notifications, reservations, unread: notifications.filter((n) => !n.read).length });
+  return NextResponse.json({ user, notifications, reservations, unread: notifications.filter((n) => !n.read).length, unreadMessages });
 }
 
 // actions : readAll (par défaut) | read {id} | profile {name, whatsapp}
